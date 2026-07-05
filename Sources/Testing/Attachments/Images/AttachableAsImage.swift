@@ -8,7 +8,7 @@
 // See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 //
 
-#if SWT_TARGET_OS_APPLE || os(Windows)
+#if SWT_TARGET_OS_APPLE || os(Linux) || os(Windows)
 // These platforms support image attachments.
 #elseif !SWT_NO_IMAGE_ATTACHMENTS
 #error("Platform-specific misconfiguration: support for image attachments requires a platform-specific implementation")

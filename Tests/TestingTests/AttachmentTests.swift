@@ -800,6 +800,64 @@ extension AttachmentTests {
 #endif
 #endif
 
+#if os(Linux) && !SWT_NO_IMAGE_ATTACHMENTS
+    struct LinuxTestImage: AttachableAsImage, Sendable {
+      static let pngBytes: [UInt8] = [0x89, 0x50, 0x4e, 0x47]
+      static let jpegBytes: [UInt8] = [0xff, 0xd8, 0xff, 0xe0]
+
+      func withUnsafeBytes<R>(as imageFormat: AttachableImageFormat, _ body: (UnsafeRawBufferPointer) throws -> R) throws -> R {
+        let bytes = if imageFormat == .jpeg {
+          Self.jpegBytes
+        } else {
+          Self.pngBytes
+        }
+        return try bytes.withUnsafeBytes(body)
+      }
+    }
+
+    @Test func attachLinuxImageDefaultsToPNG() throws {
+      let image = LinuxTestImage()
+      let attachment = Attachment(image, named: "diamond")
+      #expect(attachment.preferredName == "diamond.png")
+      try attachment.withUnsafeBytes { buffer in
+        #expect(buffer.elementsEqual(LinuxTestImage.pngBytes))
+      }
+    }
+
+    @Test func attachLinuxImageInfersJPEGFromPreferredName() throws {
+      let image = LinuxTestImage()
+      let attachment = Attachment(image, named: "diamond.jpg")
+      #expect(attachment.preferredName == "diamond.jpg")
+      try attachment.withUnsafeBytes { buffer in
+        #expect(buffer.elementsEqual(LinuxTestImage.jpegBytes))
+      }
+    }
+
+    @Test func attachLinuxImageAppendsExplicitFormatPathExtension() throws {
+      let image = LinuxTestImage()
+      let attachment = Attachment(image, named: "diamond.jpg", as: .png)
+      #expect(attachment.preferredName == "diamond.jpg.png")
+      try attachment.withUnsafeBytes { buffer in
+        #expect(buffer.elementsEqual(LinuxTestImage.pngBytes))
+      }
+    }
+
+    @Test func attachLinuxImageDirectly() async {
+      await confirmation("Attachment detected") { valueAttached in
+        var configuration = Configuration()
+        configuration.eventHandler = { event, _ in
+          if case .valueAttached = event.kind {
+            valueAttached()
+          }
+        }
+
+        await Test {
+          Attachment.record(LinuxTestImage(), named: "diamond.png")
+        }.run(configuration: configuration)
+      }
+    }
+#endif
+
 #if canImport(WinSDK) && canImport(_Testing_WinSDK)
     private func copyHICON() throws -> HICON {
       try #require(LoadIconA(nil, swt_IDI_SHIELD()))

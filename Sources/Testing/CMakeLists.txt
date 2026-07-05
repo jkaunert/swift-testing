@@ -30,6 +30,7 @@ add_library(Testing
   Attachments/Images/AttachableImageFormat.swift
   Attachments/Images/Attachment+AttachableAsImage.swift
   Attachments/Images/ImageAttachmentError.swift
+  Attachments/Images/_AttachableImageWrapper+Linux.swift
   Attachments/Attachable.swift
   Attachments/AttachableWrapper.swift
   Attachments/Attachment.swift
